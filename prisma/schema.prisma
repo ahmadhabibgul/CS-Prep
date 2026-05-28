@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../server/node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model WeeklyPlan {
+  id              String           @id @default(cuid())
+  weekNumber      Int
+  startDate       DateTime
+  endDate         DateTime
+  phase           String
+  focusTopics     String           @default("[]")
+  plannedHours    Int
+  completedHours  Int              @default(0)
+  status          String           @default("not_started")
+  reflection      String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  dailyBreakdowns DailyBreakdown[]
+  dailyLogs       DailyLog[]
+}
+
+model DailyBreakdown {
+  id           String     @id @default(cuid())
+  weeklyPlanId String
+  weeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  day          String
+  plannedHours Int        @default(0)
+  topics       String     @default("[]")
+  completed    Boolean    @default(false)
+}
+
+model DailyLog {
+  id                String      @id @default(cuid())
+  date              DateTime
+  studyHours        Float       @default(0)
+  topics            String      @default("[]")
+  codingDone        Boolean     @default(false)
+  projectWorkDone   Boolean     @default(false)
+  githubCommitUrl   String?
+  productivityScore Int         @default(5)
+  energyLevel       String      @default("medium")
+  notes             String?
+  weeklyPlanId      String?
+  weeklyPlan        WeeklyPlan? @relation(fields: [weeklyPlanId], references: [id], onDelete: SetNull)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([date])
+}
+
+model Project {
+  id           String       @id @default(cuid())
+  name         String
+  category     String
+  status       String       @default("planning")
+  difficulty   String       @default("medium")
+  techStack    String       @default("[]")
+  githubLink   String?
+  liveDemo     String?
+  features     String?
+  learnings    String?
+  improvements String?
+  featured     Boolean      @default(false)
+  skillTags    String       @default("[]")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  githubRepos  GitHubRepo[]
+}
+
+model Skill {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  level          String   @default("beginner")
+  confidence     Int      @default(1)
+  practiceHours  Float    @default(0)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model GitHubRepo {
+  id              String    @id @default(cuid())
+  repoName        String
+  url             String
+  lastCommitDate  DateTime?
+  linkedProjectId String?
+  linkedProject   Project?  @relation(fields: [linkedProjectId], references: [id], onDelete: SetNull)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
